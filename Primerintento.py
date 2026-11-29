@@ -1,122 +1,88 @@
-import scapy.all as scapy
 import wmi
 import csv
-import concurrent.futures
-import time
+import socket
+import os
 
-# ==========================================
-# CONFIGURACIÓN DEL SISTEMA
-# ==========================================
-# En la red de la UMAD, ajusta el rango al segmento que auditarán
-RANGO_RED = "192.168.1.0/24" 
+def auditar_equipo_local():
+    print("="*60)
+    print("AUDITORÍA LOCAL DE EQUIPO - SOPORTE TÉCNICO UMAD")
+    print("="*60)
+    print("[*] Extrayendo información de este equipo...\n")
 
-# Credenciales con permisos de Administrador en las PCs destino
-# Si la PC que ejecuta el script ya es admin del dominio, puedes dejar esto en blanco o ajustarlo.
-USUARIO_ADMIN = "DOMINIO\\Administrador"
-PASSWORD_ADMIN = "TuPasswordSeguro"
+    # Obtener el nombre de la computadora en la red
+    hostname = socket.gethostname()
+    try:
+        ip_local = socket.gethostbyname(hostname)
+    except:
+        ip_local = "Desconocida"
 
-# ==========================================
-# FASE 1: LEVANTAMIENTO DE RED (ARP)
-# ==========================================
-def escanear_red_arp(ip_rango):
-    print(f"[*] Iniciando levantamiento ARP en {ip_rango}...")
-    arp_request = scapy.ARP(pdst=ip_rango)
-    broadcast = scapy.Ether(dst="ff:ff:ff:ff:ff:ff")
-    arp_request_broadcast = broadcast/arp_request
-    
-    # timeout=2 espera 2 segundos máximo por respuesta
-    respuestas = scapy.srp(arp_request_broadcast, timeout=2, verbose=False)[0]
-
-    ips_vivas = []
-    for elemento in respuestas:
-        ips_vivas.append(elemento[1].psrc)
-        
-    print(f"[+] Se encontraron {len(ips_vivas)} dispositivos activos en la red.")
-    return ips_vivas
-
-# ==========================================
-# FASE 2: AUDITORÍA DE HARDWARE Y OS (WMI)
-# ==========================================
-def auditar_pc(ip_objetivo):
-    """
-    Se conecta a una PC específica vía WMI y extrae sus datos vitales.
-    """
     resultado = {
-        "IP": ip_objetivo,
+        "Hostname": hostname,
+        "IP": ip_local,
         "Serial": "N/A",
         "Modelo": "N/A",
-        "Sistema Operativo": "N/A",
-        "Estado": "Fallo de conexión / No es Windows"
+        "OS": "N/A",
+        "CPU": "N/A",
+        "RAM_GB": "N/A",
+        "Motherboard": "N/A",
+        "Estado": "Fallo"
     }
-    
+
     try:
-        # Conexión WMI remota
-        conexion = wmi.WMI(computer=ip_objetivo, user=USUARIO_ADMIN, password=PASSWORD_ADMIN)
+        # Al no poner credenciales ni IP, WMI escanea la máquina actual automáticamente
+        # y usa los permisos de administrador con los que abriste el programa.
+        conexion = wmi.WMI()
+
+        for bios in conexion.Win32_BIOS(): resultado["Serial"] = bios.SerialNumber.strip()
+        for sis in conexion.Win32_ComputerSystem(): resultado["Modelo"] = sis.Model.strip()
+        for os_info in conexion.Win32_OperatingSystem(): resultado["OS"] = f"{os_info.Caption} (Build {os_info.BuildNumber})"
+        for cpu in conexion.Win32_Processor(): resultado["CPU"] = cpu.Name.strip()
+        for board in conexion.Win32_BaseBoard(): resultado["Motherboard"] = f"{board.Manufacturer} - {board.Product}"
         
-        # 1. Obtener Número de Serie (BIOS)
-        for bios in conexion.Win32_BIOS():
-            resultado["Serial"] = bios.SerialNumber.strip()
+        ram_bytes = sum(int(modulo.Capacity) for modulo in conexion.Win32_PhysicalMemory())
+        resultado["RAM_GB"] = f"{round(ram_bytes / (1024**3))} GB"
             
-        # 2. Obtener Modelo (ComputerSystem)
-        for sistema in conexion.Win32_ComputerSystem():
-            resultado["Modelo"] = sistema.Model.strip()
-            
-        # 3. Obtener Sistema Operativo (Vital para cruzar con MITRE CVE)
-        for os in conexion.Win32_OperatingSystem():
-            resultado["Sistema Operativo"] = f"{os.Caption} (Build {os.BuildNumber})"
-            
-        resultado["Estado"] = "Auditado con éxito"
-        print(f"  [+] Éxito en IP: {ip_objetivo} -> {resultado['Modelo']} | {resultado['Serial']}")
+        resultado["Estado"] = "Exito"
         
-    except Exception:
-        # Falla si es un celular, impresora, o el firewall de Windows bloquea WMI
-        print(f"  [-] Omitiendo {ip_objetivo}: No administrable vía WMI.")
+        # Mostrar en pantalla para que el becario vea que funcionó
+        print(f"  [+] Equipo: {hostname}")
+        print(f"  [+] Modelo: {resultado['Modelo']}")
+        print(f"  [+] Serial: {resultado['Serial']}")
+        print(f"  [+] RAM:    {resultado['RAM_GB']}")
+        print(f"  [+] OS:     {resultado['OS']}")
         
-    return resultado
+    except Exception as e:
+        print(f"  [-] Error al extraer datos: {e}")
 
-# ==========================================
-# EJECUCIÓN PRINCIPAL CON HILOS (THREADING)
-# ==========================================
-def iniciar_brigada():
-    tiempo_inicio = time.time()
-    print("="*60)
-    print("SISTEMA DE AUDITORÍA Y LEVANTAMIENTO DE RED - UMAD")
-    print("="*60)
-    
-    # 1. Obtener IPs
-    lista_ips = escanear_red_arp(RANGO_RED)
-    
-    if not lista_ips:
-        print("[!] No se detectaron equipos. Revisa tu conexión o el rango de red.")
-        return
-
-    print("\n[*] Iniciando extracción de datos WMI (Multihilo)...")
-    inventario_final = []
-
-    # 2. Procesar IPs en paralelo (Threading) para máxima velocidad
-    # max_workers=20 significa que interroga a 20 computadoras al mismo tiempo
-    with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
-        # Mapeamos la función auditar_pc a toda la lista de IPs
-        resultados = executor.map(auditar_pc, lista_ips)
-        
-        for dato in resultados:
-            inventario_final.append(dato)
-
-    # 3. Exportar resultados a CSV
+    # ==========================================
+    # GUARDADO EN CSV (Modo 'Append')
+    # ==========================================
     archivo_salida = "Inventario_UMAD.csv"
-    with open(archivo_salida, mode='w', newline='', encoding='utf-8') as archivo_csv:
-        campos = ["IP", "Modelo", "Serial", "Sistema Operativo", "Estado"]
-        escritor = csv.DictWriter(archivo_csv, fieldnames=campos)
-        
-        escritor.writeheader()
-        escritor.writerows(inventario_final)
+    
+    # Verifica si el archivo ya existe en la USB
+    archivo_existe = os.path.isfile(archivo_salida)
 
-    tiempo_total = round(time.time() - tiempo_inicio, 2)
-    print("\n" + "="*60)
-    print(f"[✓] Brigada finalizada en {tiempo_total} segundos.")
-    print(f"[✓] Reporte generado exitosamente: {archivo_salida}")
+    try:
+        # La 'a' significa Append (Añadir al final). No borra lo anterior.
+        with open(archivo_salida, "a", newline="", encoding="utf-8") as f:
+            campos = ["Hostname", "IP", "Modelo", "Serial", "OS", "CPU", "RAM_GB", "Motherboard", "Estado"]
+            escritor = csv.DictWriter(f, fieldnames=campos)
+            
+            # Si el archivo es nuevo, le pone los encabezados arriba
+            if not archivo_existe:
+                escritor.writeheader()
+                
+            # Agrega la fila de esta computadora
+            escritor.writerow(resultado)
+            
+        print(f"\n[✓] Datos guardados y añadidos a: {archivo_salida}")
+    except PermissionError:
+        print(f"\n[!] ERROR: Cierra el archivo {archivo_salida} si lo tienes abierto en Excel.")
+    except Exception as e:
+        print(f"\n[!] Error al guardar: {e}")
+
     print("="*60)
+    input("Presiona ENTER para cerrar y pasar a la siguiente computadora...")
 
-# Punto de entrada del script
 if __name__ == "__main__":
-    iniciar_brigada()
+    auditar_equipo_local()
