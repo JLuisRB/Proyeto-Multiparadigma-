@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>José Luis Reséndiz Butrón | Portafolio</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: var(--accent);
+    }
+    header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin-top: 0.35rem;
+    }
+    .profile-links {
+      margin-top: 0.75rem;
+    }
+    .profile-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    .profile-links a:hover {
+      text-decoration: underline;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 {
+      font-size: 1.3rem;
+      color: var(--accent);
+      margin-bottom: 0.9rem;
+    }
+    h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.3rem;
+    }
+    p { margin-bottom: 0.8rem; }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+    .tag {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .project-item {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      margin-top: 1rem;
+    }
+    .project-item:first-of-type {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+    a.btn {
+      display: inline-block;
+      margin-top: 0.4rem;
+      color: var(--bg);
+      background: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    a.btn:hover { opacity: 0.9; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>José Luis Reséndiz Butrón</h1>
+      <p>Estudiante de Ingeniería en Ciberseguridad y Administración de Redes</p>
+      <div class="profile-links">
+        <a href="https://github.com/JLuisRB" target="_blank">GitHub: @JLuisRB</a>
+      </div>
+    </header>
+
+    <!-- SECCIÓN 1: SOBRE MÍ -->
+    <section id="sobre-mi">
+      <h2>Sobre mí</h2>
+      <p>
+        Soy estudiante de los últimos semestres de Ingeniería en Ciberseguridad y Administración de Redes en la Universidad Madero. Mi enfoque profesional se centra en el diseño de arquitecturas de red seguras, seguridad en la nube, auditoría de sistemas y automatización de procesos mediante desarrollo de software.
+      </p>
+      <p>
+        Busco combinar buenas prácticas de gobierno de TI con soluciones técnicas prácticas y eficientes para resolver problemas reales de infraestructura y seguridad informática.
+      </p>
+    </section>
+
+    <!-- SECCIÓN 2: FORMACIÓN -->
+    <section id="formacion">
+      <h2>Formación y Herramientas</h2>
+      <h3>Educación</h3>
+      <p>
+        <strong>Ingeniería en Ciberseguridad y Administración de Redes</strong> — Universidad Madero (En curso, etapa final).
+      </p>
+      <p>
+        <strong>Preparación previa:</strong> Educación Media Superior (Bachillerato) con enfoque en ciencias exactas y tecnologías de la información.
+      </p>
+
+      <h3>Herramientas y Tecnologías</h3>
+      <div class="tags">
+        <span class="tag">Python</span>
+        <span class="tag">Cisco IOS / ASA</span>
+        <span class="tag">AWS Security</span>
+        <span class="tag">Kali Linux / Windows</span>
+        <span class="tag">SQL Server</span>
+        <span class="tag">Git &amp; GitHub</span>
+        <span class="tag">HTML / CSS / React</span>
+        <span class="tag">ISO/IEC 27001 &amp; ITIL 4</span>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: PROYECTOS -->
+    <section id="proyectos">
+      <h2>Proyectos</h2>
+
+      <div class="project-item">
+        <h3>Proyecto Multiparadigma en Python</h3>
+        <p>
+          Desarrollo modular en Python estructurado mediante control de versiones por etapas (commits), aplicando validación de datos, funciones principales y refinamiento iterativo de código.
+        </p>
+        <a class="btn" href="https://github.com/JLuisRB/Proyeto-Multiparadigma-" target="_blank">
+          Ver repositorio en GitHub →
+        </a>
+      </div>
+
+      <div class="project-item">
+        <h3>Herramienta de Auditoría de Hardware y Software</h3>
+        <p>
+          Utilidad portable desarrollada en Python para inventario automatizado de equipos de laboratorio mediante extracción de identificadores de sistema y generación de huellas digitales SHA-256.
+        </p>
+      </div>
+
+      <div class="project-item">
+        <h3>Portafolio Web Colaborativo</h3>
+        <p>
+          Aplicación web multipágina desarrollada en equipo con React, enfocada en arquitectura de componentes y flujo de trabajo colaborativo en GitHub.
+        </p>
+        <a class="btn" href="https://github.com/Trejo14/web-3" target="_blank">
+          Ver repositorio →
+        </a>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2026 José Luis Reséndiz Butrón — Publicado con GitHub Pages</p>
+    </footer>
+  </div>
+</body>
+</html>
